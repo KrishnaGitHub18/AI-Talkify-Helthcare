@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import axios from "axios";
+import { Spin } from 'antd';
 
 function App() {
   const [interimText, setInterimText] = useState("");
@@ -7,6 +8,7 @@ function App() {
   const [history, setHistory] = useState([]);
   const [responseText, setResponseText] = useState("");
   const [listening, setListening] = useState(false);
+  const [loader, setLoader] = useState(false);
   const recognitionRef = useRef(null);
 
   const speakResponse = (text) => {
@@ -15,7 +17,7 @@ function App() {
       return;
     }
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1; 
+    utterance.rate = 1.2; 
     utterance.pitch = 1; 
     utterance.volume = 1;
     utterance.lang = "en-US";
@@ -77,7 +79,9 @@ function App() {
     if (listening) {
       recognitionRef.current.stop();
       setListening(false);
-      alert("Mic off");
+      // alert("Mic off");
+
+      setLoader(true);
 
 
       console.log(finalisedText)
@@ -102,13 +106,16 @@ function App() {
 
         } catch (err) {
           console.error(err);
+          alert('Error generating response!');
           setResponseText("Error communicating with API");
         }
       }
+
+      setLoader(false);
     } else {
       recognitionRef.current.start();
       setListening(true);
-      alert("Mic on");
+      // alert("Mic on");
       setResponseText("");
     }
   };
@@ -171,6 +178,29 @@ function App() {
           </p>
         ))}
       </div>
+
+      {loader && (
+        <div style={{
+          position: "fixed",       
+          top: 0,
+          left: 0,
+          width: "100vw",
+          height: "100vh",
+          backgroundColor: "rgba(0, 0, 0, 0.5)", 
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          zIndex: 9999,      
+        }}>
+          <div style={{
+            padding: "20px",
+            borderRadius: "10px",
+            boxShadow: "0 0 10px rgba(0,0,0,0.3)",
+          }}>
+            <Spin size="large"/> 
+          </div>
+        </div>
+      )}
     </div>
   );
 }
